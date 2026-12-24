@@ -1,0 +1,96 @@
+{
+  "description": "Synthetic three-shipment Amazon order reconciling $1,295.50 into three card charges ($842.10, $214.50, $238.90) on Card 4819 with exact integer-cent tax allocation.",
+  "order": {
+    "orderId": "114-8829104-7712301",
+    "orderDate": "2026-08-05",
+    "marketplace": "amazon.com",
+    "currency": "USD",
+    "cardLast4": "4819",
+    "subtotalCents": 117681,
+    "couponCents": 0,
+    "taxCents": 11869,
+    "orderTotalCents": 129550,
+    "items": [
+      {
+        "asin": "B0BMN65363",
+        "sku": "B0BMN65363",
+        "title": "Synology 4-Bay DiskStation DS923+ NAS Server",
+        "quantity": 1,
+        "grossAmountCents": 59999,
+        "taxable": true,
+        "shipmentIndex": 1,
+        "category": "Hardware"
+      },
+      {
+        "asin": "B0BHJJ9Y77",
+        "sku": "B0BHJJ9Y77",
+        "title": "Samsung 990 PRO 2TB NVMe M.2 Cache SSD",
+        "quantity": 1,
+        "grossAmountCents": 16499,
+        "taxable": true,
+        "shipmentIndex": 1,
+        "category": "Hardware"
+      },
+      {
+        "asin": "B094D4H9R5",
+        "sku": "B094D4H9R5",
+        "title": "Ubiquiti UniFi Lite 8-Port PoE+ Managed Switch",
+        "quantity": 1,
+        "grossAmountCents": 15900,
+        "taxable": true,
+        "shipmentIndex": 2,
+        "category": "Networking"
+      },
+      {
+        "asin": "B085M9G331",
+        "sku": "B085M9G331",
+        "title": "Cable Matters Cat6 Snagless Ethernet Patch Cables 10-Pack",
+        "quantity": 1,
+        "grossAmountCents": 3583,
+        "taxable": true,
+        "shipmentIndex": 2,
+        "category": "Office Supplies"
+      },
+      {
+        "asin": "B06VY6FXMM",
+        "sku": "B06VY6FXMM",
+        "title": "APC Back-UPS Pro 1500VA Sinewave Battery Backup",
+        "quantity": 1,
+        "grossAmountCents": 21700,
+        "taxable": true,
+        "shipmentIndex": 3,
+        "category": "Hardware"
+      }
+    ]
+  },
+  "shipmentCharges": [
+    {
+      "splitIndex": 1,
+      "chargeDate": "2026-08-06",
+      "amountCents": 84210,
+      "expectedTaxCents": 7712,
+      "cardLast4": "4819"
+    },
+    {
+      "splitIndex": 2,
+      "chargeDate": "2026-08-07",
+      "amountCents": 21450,
+      "expectedTaxCents": 1967,
+      "cardLast4": "4819"
+    },
+    {
+      "splitIndex": 3,
+      "chargeDate": "2026-08-09",
+      "amountCents": 23890,
+      "expectedTaxCents": 2190,
+      "cardLast4": "4819"
+    }
+  ],
+  "sampleCsvs": {
+    "qbo3Col": "Date,Description,Amount\n08/06/2026,AMAZON 114-8829104-7712301-S1 Card 4819,-842.10\n08/07/2026,AMAZON 114-8829104-7712301-S2 Card 4819,-214.50\n08/09/2026,AMAZON 114-8829104-7712301-S3 Card 4819,-238.90\n",
+    "qbo4Col": "Date,Description,Credit,Debit\n08/06/2026,AMAZON 114-8829104-7712301-S1 Card 4819,,842.10\n08/07/2026,AMAZON 114-8829104-7712301-S2 Card 4819,,214.50\n08/09/2026,AMAZON 114-8829104-7712301-S3 Card 4819,,238.90\n",
+    "xeroBills": "*ContactName,*InvoiceNumber,*InvoiceDate,*DueDate,InventoryItemCode,*Description,*Quantity,*UnitAmount,Discount,*AccountCode,*TaxType,TaxAmount,Currency\nAmazon,114-8829104-7712301-S1,2026-08-06,2026-08-06,B0BMN65363,Synology 4-Bay DiskStation DS923+ NAS Server,1,599.99,,429,TAX001,60.49,USD\nAmazon,114-8829104-7712301-S1,2026-08-06,2026-08-06,B0BHJJ9Y77,Samsung 990 PRO 2TB NVMe M.2 Cache SSD,1,164.99,,429,TAX001,16.63,USD\nAmazon,114-8829104-7712301-S2,2026-08-07,2026-08-07,B094D4H9R5,Ubiquiti UniFi Lite 8-Port PoE+ Managed Switch,1,159.00,,429,TAX001,16.05,USD\nAmazon,114-8829104-7712301-S2,2026-08-07,2026-08-07,B085M9G331,Cable Matters Cat6 Snagless Ethernet Patch Cables 10-Pack,1,35.83,,429,TAX001,3.62,USD\nAmazon,114-8829104-7712301-S3,2026-08-09,2026-08-09,B06VY6FXMM,APC Back-UPS Pro 1500VA Sinewave Battery Backup,1,217.00,,429,TAX001,21.90,USD\n",
+    "datevExtfSkr03": "\"EXTF\";700;21;\"Buchungsstapel\";13;20260809120000000;;\"RZ\";\"\";\"\";10001;20001;20260101;4;20260801;20260831;\"Amazon Split Demo\";\"\";1;0;0;\"USD\";\"\";\"\";\"\";\"\";\"03\";\"\";\"\";\"\";\"\"\nUmsatz (ohne Soll/Haben-Kz);Soll/Haben-Kz;WKZ Umsatz;Kurs;Basis-Umsatz;WKZ Basis-Umsatz;Konto;Gegenkonto (ohne BU-Schl\u00fcssel);BU-Schl\u00fcssel;Belegdatum;Belegfeld 1;Belegfeld 2;Skonto;Buchungstext;Postensperre;Diverse Adressnummer;Gesch\u00e4ftspartnerbank;Sachverhalt;Zinssperre;Beleglink\n842,10;S;USD;;;;4980;1200;;0608;114-8829104-7712301-S1;;;Amazon 114-8829104-7712301 S1/3;;;;;;\n214,50;S;USD;;;;4980;1200;;0708;114-8829104-7712301-S2;;;Amazon 114-8829104-7712301 S2/3;;;;;;\n238,90;S;USD;;;;4980;1200;;0908;114-8829104-7712301-S3;;;Amazon 114-8829104-7712301 S3/3;;;;;;\n",
+    "scheduleC": "ChargeDate,OrderDate,Vendor,Channel,Marketplace,Currency,CardLast4,DocumentId,SplitPart,ReconciliationStatus,ItemSKU,ItemDescription,Quantity,ItemGross,CouponDiscount,ItemNet,AllocatedTax,LineTotal,SuggestedTaxCategory,PdfFilename\n2026-08-06,2026-08-05,Amazon,online,amazon.com,USD,4819,114-8829104-7712301-S1,1/3,reconciled,B0BMN65363,Synology 4-Bay DiskStation DS923+ NAS Server,1,599.99,0.00,599.99,60.49,660.48,Hardware,114-8829104-7712301-S1.pdf\n2026-08-06,2026-08-05,Amazon,online,amazon.com,USD,4819,114-8829104-7712301-S1,1/3,reconciled,B0BHJJ9Y77,Samsung 990 PRO 2TB NVMe M.2 Cache SSD,1,164.99,0.00,164.99,16.63,181.62,Hardware,114-8829104-7712301-S1.pdf\n2026-08-07,2026-08-05,Amazon,online,amazon.com,USD,4819,114-8829104-7712301-S2,2/3,reconciled,B094D4H9R5,Ubiquiti UniFi Lite 8-Port PoE+ Managed Switch,1,159.00,0.00,159.00,16.05,175.05,Networking,114-8829104-7712301-S2.pdf\n2026-08-07,2026-08-05,Amazon,online,amazon.com,USD,4819,114-8829104-7712301-S2,2/3,reconciled,B085M9G331,Cable Matters Cat6 Snagless Ethernet Patch Cables 10-Pack,1,35.83,0.00,35.83,3.62,39.45,Office Supplies,114-8829104-7712301-S2.pdf\n2026-08-09,2026-08-05,Amazon,online,amazon.com,USD,4819,114-8829104-7712301-S3,3/3,reconciled,B06VY6FXMM,APC Back-UPS Pro 1500VA Sinewave Battery Backup,1,217.00,0.00,217.00,21.90,238.90,Hardware,114-8829104-7712301-S3.pdf\n"
+  }
+}
