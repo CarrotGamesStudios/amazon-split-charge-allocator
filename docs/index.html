@@ -1,0 +1,1124 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>amazon-split-charge-allocator: Integer-Cent Split Charge Math &amp; CSV Specs</title>
+    <meta
+      name="description"
+      content="Technical specification and MIT TypeScript library for deterministic Hamilton largest-remainder split-charge allocation and CSV validation for QuickBooks Online, Xero, DATEV EXTF, and Schedule C."
+    />
+    <link
+      rel="canonical"
+      href="https://carrotgamesstudios.github.io/amazon-split-charge-allocator/"
+    />
+    <meta property="og:type" content="article" />
+    <meta
+      property="og:title"
+      content="amazon-split-charge-allocator: Split-Charge Math &amp; Accounting CSV Specs"
+    />
+    <meta
+      property="og:description"
+      content="Deterministic integer-cent Hamilton largest-remainder allocation and exact CSV schemas for QuickBooks Online, Xero Direct Bills, DATEV EXTF v700/21/v13, and CPA Schedule C exports."
+    />
+    <meta
+      property="og:url"
+      content="https://carrotgamesstudios.github.io/amazon-split-charge-allocator/"
+    />
+    <meta property="og:site_name" content="CarrotGamesStudios" />
+    <meta name="twitter:card" content="summary" />
+    <meta
+      name="twitter:title"
+      content="amazon-split-charge-allocator: Split-Charge Math &amp; CSV Specs"
+    />
+    <meta
+      name="twitter:description"
+      content="Zero-dependency MIT TypeScript core for penny-exact Amazon split-charge reconciliation and accounting CSV validation."
+    />
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "TechArticle",
+            "headline": "Amazon Split-Charge Allocation and Accounting CSV Specifications",
+            "description": "Technical specification for deterministic integer-cent Hamilton largest-remainder allocation with ascending-index tie-breaking and CSV schemas for QuickBooks Online, Xero Direct Bills, DATEV EXTF v700/21/v13, and Itemized Schedule C.",
+            "url": "https://carrotgamesstudios.github.io/amazon-split-charge-allocator/",
+            "mainEntityOfPage": "https://carrotgamesstudios.github.io/amazon-split-charge-allocator/",
+            "author": {
+              "@type": "Organization",
+              "name": "CarrotGamesStudios LLC",
+              "url": "https://receiptzip.app"
+            },
+            "publisher": {
+              "@type": "Organization",
+              "name": "CarrotGamesStudios LLC",
+              "url": "https://receiptzip.app"
+            },
+            "license": "https://opensource.org/licenses/MIT",
+            "about": [
+              "Hamilton largest-remainder method",
+              "QuickBooks Online CSV import specification",
+              "Xero Direct Bills CSV import specification",
+              "DATEV EXTF Buchungsstapel v700/21/v13",
+              "Schedule C itemized expense reconciliation"
+            ]
+          },
+          {
+            "@type": "SoftwareSourceCode",
+            "name": "amazon-split-charge-allocator",
+            "description": "Deterministic integer-cent Hamilton largest-remainder allocator for split Amazon card charges and accounting CSV validators (QuickBooks Online, Xero, DATEV EXTF, Schedule C).",
+            "codeRepository": "https://github.com/CarrotGamesStudios/amazon-split-charge-allocator",
+            "url": "https://carrotgamesstudios.github.io/amazon-split-charge-allocator/",
+            "license": "https://opensource.org/licenses/MIT",
+            "version": "0.1.0",
+            "programmingLanguage": "TypeScript",
+            "runtimePlatform": "Node.js >= 20, Web / ESM",
+            "author": {
+              "@type": "Organization",
+              "name": "CarrotGamesStudios LLC",
+              "url": "https://receiptzip.app"
+            }
+          }
+        ]
+      }
+    </script>
+    <style>
+      :root {
+        --bg: #ffffff;
+        --surface: #f5f7fa;
+        --surface-alt: #eef2f7;
+        --border: #d0d7de;
+        --ink: #0f233c;
+        --ink-body: #243447;
+        --ink-muted: #526275;
+        --accent: #0e7490;
+        --accent-hover: #0b5a70;
+        --accent-soft: #e6f4f7;
+        --badge-bg: #e9eff6;
+        --badge-ink: #0f233c;
+        --code-bg: #0f1b2b;
+        --code-ink: #e8eef6;
+        --inline-code-bg: #eef2f7;
+        --callout-border: #0e7490;
+        --table-head-bg: #0f233c;
+        --table-head-ink: #ffffff;
+        --row-stripe: #f9fbfd;
+        --total-row-bg: #e6f4f7;
+        --radius: 8px;
+        --max-w: 1080px;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --bg: #0d1117;
+          --surface: #161b22;
+          --surface-alt: #1c2430;
+          --border: #30363d;
+          --ink: #f0f6fc;
+          --ink-body: #c9d1d9;
+          --ink-muted: #9aa6b2;
+          --accent: #38bdf8;
+          --accent-hover: #7dd3fc;
+          --accent-soft: #102a38;
+          --badge-bg: #1c2430;
+          --badge-ink: #e6edf3;
+          --code-bg: #090d13;
+          --code-ink: #e6edf3;
+          --inline-code-bg: #1c2430;
+          --callout-border: #38bdf8;
+          --table-head-bg: #1c2838;
+          --table-head-ink: #f0f6fc;
+          --row-stripe: #12171e;
+          --total-row-bg: #102a38;
+        }
+      }
+
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+      }
+
+      html {
+        scroll-behavior: smooth;
+      }
+
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI",
+          Roboto, "Helvetica Neue", Arial, sans-serif;
+        line-height: 1.6;
+        color: var(--ink-body);
+        background: var(--bg);
+        -webkit-font-smoothing: antialiased;
+      }
+
+      a {
+        color: var(--accent);
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+
+      a:hover {
+        color: var(--accent-hover);
+      }
+
+      a:focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 2px;
+        border-radius: 3px;
+      }
+
+      code,
+      pre {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
+          "Courier New", monospace;
+      }
+
+      code {
+        font-size: 0.88em;
+        background: var(--inline-code-bg);
+        color: var(--ink);
+        padding: 0.14em 0.38em;
+        border-radius: 4px;
+      }
+
+      pre {
+        margin: 1rem 0;
+        padding: 1rem 1.15rem;
+        background: var(--code-bg);
+        color: var(--code-ink);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow-x: auto;
+        font-size: 0.85rem;
+        line-height: 1.5;
+      }
+
+      pre code {
+        background: transparent;
+        color: inherit;
+        padding: 0;
+        font-size: inherit;
+      }
+
+      .site-nav {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: var(--bg);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .nav-inner {
+        max-width: var(--max-w);
+        margin: 0 auto;
+        padding: 0.7rem 1.25rem;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.75rem 1.25rem;
+      }
+
+      .brand {
+        font-weight: 700;
+        font-size: 0.95rem;
+        color: var(--ink);
+        text-decoration: none;
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      }
+
+      .nav-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem 0.95rem;
+        font-size: 0.87rem;
+      }
+
+      .nav-links a {
+        color: var(--ink-muted);
+        text-decoration: none;
+        font-weight: 500;
+      }
+
+      .nav-links a:hover {
+        color: var(--accent);
+        text-decoration: underline;
+      }
+
+      .hero {
+        background: var(--surface);
+        border-bottom: 1px solid var(--border);
+      }
+
+      .hero-inner {
+        max-width: var(--max-w);
+        margin: 0 auto;
+        padding: 2.75rem 1.25rem 2.25rem;
+      }
+
+      .eyebrow {
+        margin: 0 0 0.6rem;
+        font-size: 0.78rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.08em;
+        color: var(--accent);
+      }
+
+      h1 {
+        margin: 0 0 0.85rem;
+        font-size: clamp(1.65rem, 3.4vw, 2.35rem);
+        line-height: 1.2;
+        color: var(--ink);
+        letter-spacing: -0.02em;
+      }
+
+      .lead {
+        margin: 0 0 1.25rem;
+        max-width: 72ch;
+        font-size: 1.05rem;
+        color: var(--ink-body);
+      }
+
+      .badges {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        margin: 0 0 1.4rem;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 0.25rem 0.65rem;
+        border-radius: 999px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        background: var(--badge-bg);
+        color: var(--badge-ink);
+        border: 1px solid var(--border);
+      }
+
+      .cta-row {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.65rem;
+      }
+
+      .btn {
+        display: inline-block;
+        padding: 0.52rem 0.95rem;
+        border-radius: 6px;
+        font-size: 0.9rem;
+        font-weight: 600;
+        text-decoration: none;
+        border: 1px solid transparent;
+      }
+
+      .btn-primary {
+        background: var(--accent);
+        color: #ffffff;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        .btn-primary {
+          background: var(--accent);
+          color: #06212e;
+        }
+      }
+
+      .btn-primary:hover {
+        opacity: 0.92;
+        color: #ffffff;
+      }
+
+      @media (prefers-color-scheme: dark) {
+        .btn-primary:hover {
+          color: #06212e;
+        }
+      }
+
+      .btn-secondary {
+        background: var(--bg);
+        color: var(--ink);
+        border-color: var(--border);
+      }
+
+      .btn-secondary:hover {
+        border-color: var(--accent);
+        color: var(--accent);
+      }
+
+      main {
+        max-width: var(--max-w);
+        margin: 0 auto;
+        padding: 2rem 1.25rem 3.5rem;
+      }
+
+      section {
+        margin: 0 0 3rem;
+        scroll-margin-top: 4.5rem;
+      }
+
+      h2 {
+        margin: 0 0 0.75rem;
+        padding-bottom: 0.4rem;
+        font-size: 1.45rem;
+        color: var(--ink);
+        border-bottom: 2px solid var(--border);
+        letter-spacing: -0.015em;
+      }
+
+      h3 {
+        margin: 1.5rem 0 0.5rem;
+        font-size: 1.1rem;
+        color: var(--ink);
+      }
+
+      p {
+        margin: 0 0 0.9rem;
+        max-width: 78ch;
+      }
+
+      ul,
+      ol {
+        margin: 0 0 1rem;
+        padding-left: 1.35rem;
+        max-width: 78ch;
+      }
+
+      li {
+        margin-bottom: 0.35rem;
+      }
+
+      .callout {
+        margin: 1.1rem 0;
+        padding: 0.95rem 1.1rem;
+        background: var(--accent-soft);
+        border-left: 4px solid var(--callout-border);
+        border-radius: 0 var(--radius) var(--radius) 0;
+        color: var(--ink);
+      }
+
+      .callout p:last-child {
+        margin-bottom: 0;
+      }
+
+      .table-wrap {
+        margin: 1rem 0 1.4rem;
+        overflow-x: auto;
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        background: var(--bg);
+      }
+
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.88rem;
+        text-align: left;
+      }
+
+      thead th {
+        background: var(--table-head-bg);
+        color: var(--table-head-ink);
+        font-weight: 600;
+        padding: 0.62rem 0.75rem;
+        white-space: nowrap;
+        border-bottom: 1px solid var(--border);
+      }
+
+      tbody td {
+        padding: 0.55rem 0.75rem;
+        border-bottom: 1px solid var(--border);
+        vertical-align: top;
+      }
+
+      tbody tr:nth-child(even) {
+        background: var(--row-stripe);
+      }
+
+      tbody tr:last-child td {
+        border-bottom: none;
+      }
+
+      tbody tr.total-row {
+        background: var(--total-row-bg);
+        font-weight: 700;
+        color: var(--ink);
+      }
+
+      .num {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+      }
+
+      .center {
+        text-align: center;
+      }
+
+      .card-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+        gap: 1rem;
+        margin: 1.2rem 0;
+      }
+
+      .card {
+        padding: 1rem 1.1rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+      }
+
+      .card h3 {
+        margin: 0 0 0.4rem;
+        font-size: 1rem;
+      }
+
+      .card p {
+        margin: 0;
+        font-size: 0.9rem;
+        color: var(--ink-muted);
+      }
+
+      .formula {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+        font-size: 0.9rem;
+        padding: 0.8rem 1rem;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: var(--radius);
+        overflow-x: auto;
+        color: var(--ink);
+        margin: 0.9rem 0;
+      }
+
+      footer {
+        background: var(--surface);
+        border-top: 1px solid var(--border);
+        padding: 2rem 1.25rem;
+        font-size: 0.88rem;
+        color: var(--ink-muted);
+      }
+
+      .footer-inner {
+        max-width: var(--max-w);
+        margin: 0 auto;
+        display: grid;
+        gap: 1rem;
+      }
+
+      .footer-links {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem 1.25rem;
+      }
+
+      .footer-links a {
+        color: var(--ink);
+        font-weight: 500;
+      }
+
+      .small {
+        font-size: 0.82rem;
+        margin: 0;
+      }
+    </style>
+  </head>
+  <body>
+    <header class="site-nav">
+      <div class="nav-inner">
+        <a class="brand" href="#top">amazon-split-charge-allocator</a>
+        <nav class="nav-links" aria-label="Specification sections">
+          <a href="#algorithm">Algorithm</a>
+          <a href="#worked-example">Worked Example</a>
+          <a href="#quickbooks">QuickBooks</a>
+          <a href="#xero">Xero</a>
+          <a href="#datev">DATEV</a>
+          <a href="#schedule-c">Schedule C</a>
+          <a href="#api">TypeScript API</a>
+          <a href="#tools">Free Tools</a>
+        </nav>
+      </div>
+    </header>
+
+    <div class="hero" id="top">
+      <div class="hero-inner">
+        <p class="eyebrow">Open Technical Specification &amp; MIT Core</p>
+        <h1>Deterministic Split-Charge Allocation &amp; Accounting CSV Specs</h1>
+        <p class="lead">
+          One Amazon order frequently hits your bank feed as multiple shipment charges. Floating-point
+          rounding drops or invents cents and breaks reconciliation. This specification defines the
+          exact integer-cent Hamilton largest-remainder method and strict CSV schemas validated by
+          <code>amazon-split-charge-allocator</code> for QuickBooks Online, Xero, DATEV EXTF, and
+          Schedule C bookkeeping.
+        </p>
+        <div class="badges" aria-label="Package metadata">
+          <span class="badge">v0.1.0</span>
+          <span class="badge">MIT License</span>
+          <span class="badge">TypeScript (ESM)</span>
+          <span class="badge">Zero Runtime Dependencies</span>
+          <span class="badge">BigInt Integer-Cent Math</span>
+        </div>
+        <div class="cta-row">
+          <a
+            class="btn btn-primary"
+            href="https://receiptzip.app/split-charge-calculator"
+            >Try Split-Charge Calculator</a
+          >
+          <a
+            class="btn btn-secondary"
+            href="https://github.com/CarrotGamesStudios/amazon-split-charge-allocator"
+            >View GitHub Repository</a
+          >
+          <a class="btn btn-secondary" href="CSV-SPECS.md">Read CSV-SPECS.md</a>
+        </div>
+      </div>
+    </div>
+
+    <main>
+      <section id="algorithm">
+        <h2>1. Integer-Cent Invariants &amp; Hamilton Largest-Remainder Method</h2>
+        <p>
+          Every monetary value is represented as a signed safe integer in minor units
+          (<code>*Cents</code>), checked at runtime with <code>Number.isSafeInteger</code>.
+          Floating-point arithmetic is never used for monetary totals, discounts, taxes, or shipment
+          splits.
+        </p>
+
+        <div class="formula">
+          netAmountCents   = grossAmountCents - couponDiscountCents<br />
+          totalAmountCents = netAmountCents + taxAmountCents<br />
+          sum(item.totalAmountCents) = receipt.chargeAmountCents = shipmentChargesCents[i]
+        </div>
+
+        <ol>
+          <li>
+            Compute exact shares using <code>BigInt</code> integer division:
+            <code>q_i = floor(|T| * |w_i| / W)</code> and remainder
+            <code>r_i = (|T| * |w_i|) mod W</code>, where <code>W = sum(|w_i|)</code>.
+          </li>
+          <li>
+            Zero-weight buckets receive <code>0</code> and never absorb leftover cents unless every
+            weight is <code>0</code>, in which case uniform weights (<code>1</code>) are used.
+          </li>
+          <li>
+            Sort eligible buckets by remainder <code>r_i</code> descending. Break exact remainder
+            ties strictly by <strong>ascending index</strong> (<code>a.index - b.index</code>).
+          </li>
+          <li>
+            Add <code>1</code> cent to the first <code>L = |T| - sum(q_i)</code> buckets, then
+            restore the sign of <code>T</code> (normalizing <code>-0</code> to <code>0</code>) so
+            refunds are exact negations of purchases for uniform-sign weights.
+          </li>
+        </ol>
+
+        <h3>Rounding &amp; Tie-Break Proof Table</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Scenario</th>
+                <th class="num">Total (cents)</th>
+                <th>Weights (cents)</th>
+                <th>Floor Shares</th>
+                <th>Exact Remainders</th>
+                <th>Allocated Output</th>
+                <th class="num">Sum</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>3 x $10.00 items, $1.00 coupon</td>
+                <td class="num">100</td>
+                <td><code>[1000, 1000, 1000]</code></td>
+                <td><code>[33, 33, 33]</code></td>
+                <td><code>[1000/3000, 1000/3000, 1000/3000]</code></td>
+                <td><code>[34, 33, 33]</code></td>
+                <td class="num">100</td>
+              </tr>
+              <tr>
+                <td>$12.00 + $8.00 items, $1.01 coupon</td>
+                <td class="num">101</td>
+                <td><code>[1200, 800]</code></td>
+                <td><code>[60, 40]</code></td>
+                <td><code>[1200/2000, 800/2000]</code></td>
+                <td><code>[61, 40]</code></td>
+                <td class="num">101</td>
+              </tr>
+              <tr>
+                <td>$1.00 + $3.00 items, $0.02 split (ascending index beats weight)</td>
+                <td class="num">2</td>
+                <td><code>[100, 300]</code></td>
+                <td><code>[0, 1]</code></td>
+                <td><code>[200/400, 200/400]</code></td>
+                <td><code>[1, 1]</code></td>
+                <td class="num">2</td>
+              </tr>
+              <tr>
+                <td>Refund symmetry: -$1.00 across 3 x $10.00</td>
+                <td class="num">-100</td>
+                <td><code>[1000, 1000, 1000]</code></td>
+                <td><code>[-33, -33, -33]</code></td>
+                <td><code>[1000/3000, 1000/3000, 1000/3000]</code></td>
+                <td><code>[-34, -33, -33]</code></td>
+                <td class="num">-100</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="worked-example">
+        <h2>2. Worked Example: $1,295.50 Split into 3 Card Charges</h2>
+        <p>
+          Fictional Amazon US order <code>114-8829104-7712301</code>, placed
+          <code>2026-08-05</code>, currency <code>USD</code>, paid on Card <code>4819</code>.
+          Order subtotal is <code>$1,176.81</code> (<code>117681</code> cents) and total sales tax
+          is <code>$118.69</code> (<code>11869</code> cents).
+        </p>
+
+        <div class="callout">
+          <p>
+            <strong>Why exact reconciliation matters:</strong> An order-level proportional estimate
+            allocates taxes as <code>[6051, 1664, 1604, 361, 2189]</code>, yielding shipment
+            estimates of <code>$842.13</code> (+$0.03), <code>$214.48</code> (-$0.02), and
+            <code>$238.89</code> (-$0.01). Setting each shipment tax to
+            <code>chargeAmountCents - shipmentNetSubtotalCents</code> and re-running Hamilton
+            largest-remainder matches all three Card <code>4819</code> bank charges to the penny.
+          </p>
+        </div>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Split</th>
+                <th>Charge Date</th>
+                <th>Document ID</th>
+                <th>ASIN</th>
+                <th>Item Description</th>
+                <th class="num">Gross</th>
+                <th class="num">Reconciled Tax</th>
+                <th class="num">Line Total</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1/3</td>
+                <td>2026-08-06</td>
+                <td><code>114-8829104-7712301-S1</code></td>
+                <td><code>B0BMN65363</code></td>
+                <td>Synology 4-Bay DiskStation DS923+ NAS Server</td>
+                <td class="num">$599.99</td>
+                <td class="num">$60.49</td>
+                <td class="num">$660.48</td>
+              </tr>
+              <tr>
+                <td>1/3</td>
+                <td>2026-08-06</td>
+                <td><code>114-8829104-7712301-S1</code></td>
+                <td><code>B0BHJJ9Y77</code></td>
+                <td>Samsung 990 PRO 2TB NVMe M.2 Cache SSD</td>
+                <td class="num">$164.99</td>
+                <td class="num">$16.63</td>
+                <td class="num">$181.62</td>
+              </tr>
+              <tr class="total-row">
+                <td colspan="5">Shipment 1 Bank Charge (Card 4819)</td>
+                <td class="num">$764.98</td>
+                <td class="num">$77.12</td>
+                <td class="num">$842.10</td>
+              </tr>
+              <tr>
+                <td>2/3</td>
+                <td>2026-08-08</td>
+                <td><code>114-8829104-7712301-S2</code></td>
+                <td><code>B094D4H9R5</code></td>
+                <td>Ubiquiti UniFi Lite 8-Port PoE+ Managed Switch</td>
+                <td class="num">$159.00</td>
+                <td class="num">$16.05</td>
+                <td class="num">$175.05</td>
+              </tr>
+              <tr>
+                <td>2/3</td>
+                <td>2026-08-08</td>
+                <td><code>114-8829104-7712301-S2</code></td>
+                <td><code>B085M9G331</code></td>
+                <td>Cable Matters Cat6 Snagless Ethernet Patch Cables 10-Pack</td>
+                <td class="num">$35.83</td>
+                <td class="num">$3.62</td>
+                <td class="num">$39.45</td>
+              </tr>
+              <tr class="total-row">
+                <td colspan="5">Shipment 2 Bank Charge (Card 4819)</td>
+                <td class="num">$194.83</td>
+                <td class="num">$19.67</td>
+                <td class="num">$214.50</td>
+              </tr>
+              <tr>
+                <td>3/3</td>
+                <td>2026-08-11</td>
+                <td><code>114-8829104-7712301-S3</code></td>
+                <td><code>B06VY6FXMM</code></td>
+                <td>APC Back-UPS Pro 1500VA Sinewave Battery Backup</td>
+                <td class="num">$217.00</td>
+                <td class="num">$21.90</td>
+                <td class="num">$238.90</td>
+              </tr>
+              <tr class="total-row">
+                <td colspan="5">Shipment 3 Bank Charge (Card 4819)</td>
+                <td class="num">$217.00</td>
+                <td class="num">$21.90</td>
+                <td class="num">$238.90</td>
+              </tr>
+              <tr class="total-row">
+                <td colspan="5">Order Proof: 84210 + 21450 + 23890 = 129550 | 7712 + 1967 + 2190 = 11869</td>
+                <td class="num">$1,176.81</td>
+                <td class="num">$118.69</td>
+                <td class="num">$1,295.50</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="quickbooks">
+        <h2>3. QuickBooks Online Bank CSV (3-Column &amp; 4-Column)</h2>
+        <p>
+          Export one CSV file per payment card and currency so each QuickBooks bank account receives
+          only matching card transactions. Mixing multiple 4-digit card tags (such as
+          <code>Card 4819</code> and <code>Card 9012</code>) in a single file triggers
+          <code>QBO_MIXED_CARD_ACCOUNTS</code>.
+        </p>
+
+        <h3>3-Column Format</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="center">#</th>
+                <th>Exact Header</th>
+                <th>Sign &amp; Format Rules</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="center">1</td>
+                <td><code>Date</code></td>
+                <td>Consistent format across all rows (<code>MM/DD/YYYY</code>, <code>DD/MM/YYYY</code>, or <code>YYYY-MM-DD</code>).</td>
+              </tr>
+              <tr>
+                <td class="center">2</td>
+                <td><code>Description</code></td>
+                <td>Transaction memo with card tag (e.g., <code>Card 4819</code>). Avoid leading <code>=</code>, <code>+</code>, <code>-</code>, or <code>@</code>.</td>
+              </tr>
+              <tr>
+                <td class="center">3</td>
+                <td><code>Amount</code></td>
+                <td>Expenses negative (<code>-842.10</code>), refunds positive (<code>42.10</code>). Plain ASCII decimal, max 2 decimals.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>4-Column Format</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="center">#</th>
+                <th>Exact Header</th>
+                <th>Sign &amp; Format Rules</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td class="center">1</td>
+                <td><code>Date</code></td>
+                <td>Consistent format across all rows (<code>MM/DD/YYYY</code>, <code>DD/MM/YYYY</code>, or <code>YYYY-MM-DD</code>).</td>
+              </tr>
+              <tr>
+                <td class="center">2</td>
+                <td><code>Description</code></td>
+                <td>Transaction memo with single <code>Card &lt;last4&gt;</code> tag per file (e.g., <code>Card 4819</code>).</td>
+              </tr>
+              <tr>
+                <td class="center">3</td>
+                <td><code>Credit</code></td>
+                <td>Refunds/inflows only. Strictly empty (<code>""</code>) on expense rows, never <code>"0.00"</code>.</td>
+              </tr>
+              <tr>
+                <td class="center">4</td>
+                <td><code>Debit</code></td>
+                <td>Expenses/outflows only. Strictly empty (<code>""</code>) on refund rows, never <code>"0.00"</code>.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="xero">
+        <h2>4. Xero Direct Bills CSV (13 Columns)</h2>
+        <p>
+          All required column headers must include their leading <code>*</code> asterisk. Files are
+          capped at <code>500</code> data rows per import chunk using invoice-atomic chunking so no
+          <code>*InvoiceNumber</code> ever spans two files. <code>*UnitAmount</code> carries the
+          post-coupon net price with <code>Discount</code> left blank; fractional quantities or
+          indivisible net totals emit <code>*Quantity = 1</code> with the original quantity noted in
+          <code>*Description</code>.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="center">#</th>
+                <th>Exact Header</th>
+                <th class="center">Required</th>
+                <th>Validation Rule</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="center">1</td><td><code>*ContactName</code></td><td class="center">Yes</td><td>Consistent within each <code>*InvoiceNumber</code>.</td></tr>
+              <tr><td class="center">2</td><td><code>*InvoiceNumber</code></td><td class="center">Yes</td><td>Unique per shipment receipt; never split across chunks.</td></tr>
+              <tr><td class="center">3</td><td><code>*InvoiceDate</code></td><td class="center">Yes</td><td>Consistent within each <code>*InvoiceNumber</code>.</td></tr>
+              <tr><td class="center">4</td><td><code>*DueDate</code></td><td class="center">Yes</td><td>Consistent within each <code>*InvoiceNumber</code>.</td></tr>
+              <tr><td class="center">5</td><td><code>InventoryItemCode</code></td><td class="center">No</td><td>Optional SKU or ASIN.</td></tr>
+              <tr><td class="center">6</td><td><code>*Description</code></td><td class="center">Yes</td><td>Line item title (includes original quantity if collapsed to <code>1</code>).</td></tr>
+              <tr><td class="center">7</td><td><code>*Quantity</code></td><td class="center">Yes</td><td>Positive decimal; <code>Quantity * UnitAmount</code> must yield exact integer cents.</td></tr>
+              <tr><td class="center">8</td><td><code>*UnitAmount</code></td><td class="center">Yes</td><td>Net unit price after coupons (max 2 decimal places).</td></tr>
+              <tr><td class="center">9</td><td><code>Discount</code></td><td class="center">No</td><td>Leave blank when unit price is net; non-empty emits double-deduction warning.</td></tr>
+              <tr><td class="center">10</td><td><code>*AccountCode</code></td><td class="center">Yes</td><td>Xero chart-of-accounts expense code.</td></tr>
+              <tr><td class="center">11</td><td><code>*TaxType</code></td><td class="center">Yes</td><td>Xero tax rate label.</td></tr>
+              <tr><td class="center">12</td><td><code>TaxAmount</code></td><td class="center">No</td><td>Allocated line tax (max 2 decimal places).</td></tr>
+              <tr><td class="center">13</td><td><code>Currency</code></td><td class="center">No</td><td>ISO 4217 currency code, consistent within each invoice.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="datev">
+        <h2>5. DATEV EXTF Buchungsstapel v700/21/v13</h2>
+        <p>
+          Semicolon-delimited (<code>;</code>) with CRLF line endings (Windows-1252 or UTF-8).
+          Line 1 must have exactly <code>31</code> fields beginning with
+          <code>"EXTF";700;21;"Buchungsstapel";13;...</code> and the chart code
+          (<code>"03"</code> for SKR03 or <code>"04"</code> for SKR04) at field 27 (1-indexed;
+          0-based index <code>26</code>).
+        </p>
+
+        <h3>Line 2 Column Headers (20 Columns)</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="center">#</th>
+                <th>Exact Header</th>
+                <th>Format &amp; Rule</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="center">1</td><td><code>Umsatz (ohne Soll/Haben-Kz)</code></td><td>Unsigned comma-decimal strictly &gt; 0 (e.g., <code>842,10</code>).</td></tr>
+              <tr><td class="center">2</td><td><code>Soll/Haben-Kz</code></td><td><code>S</code> (debit expense) or <code>H</code> (credit refund).</td></tr>
+              <tr><td class="center">3</td><td><code>WKZ Umsatz</code></td><td>3-letter uppercase ISO currency code.</td></tr>
+              <tr><td class="center">4</td><td><code>Kurs</code></td><td>Exchange rate (optional).</td></tr>
+              <tr><td class="center">5</td><td><code>Basis-Umsatz</code></td><td>Base currency amount (optional).</td></tr>
+              <tr><td class="center">6</td><td><code>WKZ Basis-Umsatz</code></td><td>Base currency code (optional).</td></tr>
+              <tr><td class="center">7</td><td><code>Konto</code></td><td>Numeric expense account (SKR03 or SKR04).</td></tr>
+              <tr><td class="center">8</td><td><code>Gegenkonto (ohne BU-Schlüssel)</code></td><td>Numeric offsetting account.</td></tr>
+              <tr><td class="center">9</td><td><code>BU-Schlüssel</code></td><td>Tax key (optional).</td></tr>
+              <tr><td class="center">10</td><td><code>Belegdatum</code></td><td>Valid 4-digit <code>DDMM</code> (e.g., <code>0608</code>).</td></tr>
+              <tr><td class="center">11</td><td><code>Belegfeld 1</code></td><td>Document reference ID.</td></tr>
+              <tr><td class="center">12</td><td><code>Belegfeld 2</code></td><td>Secondary reference (optional).</td></tr>
+              <tr><td class="center">13</td><td><code>Skonto</code></td><td>Cash discount (optional).</td></tr>
+              <tr><td class="center">14</td><td><code>Buchungstext</code></td><td>Posting text, max 60 characters.</td></tr>
+              <tr><td class="center">15</td><td><code>Postensperre</code></td><td>Posting lock flag (optional).</td></tr>
+              <tr><td class="center">16</td><td><code>Diverse Adressnummer</code></td><td>Miscellaneous address number (optional).</td></tr>
+              <tr><td class="center">17</td><td><code>Geschäftspartnerbank</code></td><td>Partner bank index (optional).</td></tr>
+              <tr><td class="center">18</td><td><code>Sachverhalt</code></td><td>Transaction context (optional).</td></tr>
+              <tr><td class="center">19</td><td><code>Zinssperre</code></td><td>Interest lock flag (optional).</td></tr>
+              <tr><td class="center">20</td><td><code>Beleglink</code></td><td>Companion PDF filename or relative path.</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <h3>SKR03 / SKR04 Account Mapping</h3>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tax Category</th>
+                <th class="center">SKR03</th>
+                <th class="center">SKR04</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td>Office Expense</td><td class="center"><code>4930</code></td><td class="center"><code>6815</code></td></tr>
+              <tr><td>Supplies</td><td class="center"><code>4980</code></td><td class="center"><code>6800</code></td></tr>
+              <tr><td>Computer &amp; Hardware</td><td class="center"><code>4985</code></td><td class="center"><code>6845</code></td></tr>
+              <tr><td>Meals (50%)</td><td class="center"><code>4650</code></td><td class="center"><code>6640</code></td></tr>
+              <tr><td>Fuel &amp; Travel</td><td class="center"><code>4530</code></td><td class="center"><code>6530</code></td></tr>
+              <tr><td>Shipping &amp; Postage</td><td class="center"><code>4910</code></td><td class="center"><code>6805</code></td></tr>
+              <tr><td>Inventory / COGS</td><td class="center"><code>3400</code></td><td class="center"><code>5400</code></td></tr>
+              <tr><td>General Business Expense</td><td class="center"><code>4980</code></td><td class="center"><code>6800</code></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="schedule-c">
+        <h2>6. Itemized Schedule C CSV (<code>CPA_Itemized_ScheduleC.csv</code>, 20 Columns)</h2>
+        <p>
+          One row per allocated line item linking every bank charge directly to SKU, coupon share,
+          tax share, suggested tax category, and companion summary PDF. Every row must satisfy
+          <code>ItemNet = ItemGross - CouponDiscount</code> and
+          <code>LineTotal = ItemNet + AllocatedTax</code>, and the sum of <code>LineTotal</code> per
+          <code>DocumentId</code> equals the exact card charge.
+        </p>
+
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th class="center">#</th>
+                <th>Exact Header</th>
+                <th>Notes</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr><td class="center">1</td><td><code>ChargeDate</code></td><td>Bank charge date (<code>YYYY-MM-DD</code>).</td></tr>
+              <tr><td class="center">2</td><td><code>OrderDate</code></td><td>Order placement date (<code>YYYY-MM-DD</code>).</td></tr>
+              <tr><td class="center">3</td><td><code>Vendor</code></td><td>Merchant name.</td></tr>
+              <tr><td class="center">4</td><td><code>Channel</code></td><td>Purchase channel.</td></tr>
+              <tr><td class="center">5</td><td><code>Marketplace</code></td><td>Marketplace code (e.g., <code>US</code>).</td></tr>
+              <tr><td class="center">6</td><td><code>Currency</code></td><td>ISO 4217 currency code.</td></tr>
+              <tr><td class="center">7</td><td><code>CardLast4</code></td><td>Card last 4 digits (e.g., <code>4819</code>).</td></tr>
+              <tr><td class="center">8</td><td><code>DocumentId</code></td><td>Shipment receipt identifier (e.g., <code>114-8829104-7712301-S1</code>).</td></tr>
+              <tr><td class="center">9</td><td><code>SplitPart</code></td><td>Format <code>k/n</code> with <code>1 &lt;= k &lt;= n</code>.</td></tr>
+              <tr><td class="center">10</td><td><code>ReconciliationStatus</code></td><td>Status label (e.g., <code>reconciled</code>).</td></tr>
+              <tr><td class="center">11</td><td><code>ItemSKU</code></td><td>ASIN or SKU.</td></tr>
+              <tr><td class="center">12</td><td><code>ItemDescription</code></td><td>Line item description.</td></tr>
+              <tr><td class="center">13</td><td><code>Quantity</code></td><td>Item quantity.</td></tr>
+              <tr><td class="center">14</td><td><code>ItemGross</code></td><td>Gross line amount.</td></tr>
+              <tr><td class="center">15</td><td><code>CouponDiscount</code></td><td>Allocated coupon discount (plus gift card offset if applied).</td></tr>
+              <tr><td class="center">16</td><td><code>ItemNet</code></td><td>Exact <code>ItemGross - CouponDiscount</code>.</td></tr>
+              <tr><td class="center">17</td><td><code>AllocatedTax</code></td><td>Allocated tax share.</td></tr>
+              <tr><td class="center">18</td><td><code>LineTotal</code></td><td>Exact <code>ItemNet + AllocatedTax</code>.</td></tr>
+              <tr><td class="center">19</td><td><code>SuggestedTaxCategory</code></td><td>Suggested Schedule C / expense category.</td></tr>
+              <tr><td class="center">20</td><td><code>PdfFilename</code></td><td>Companion order-data summary PDF filename.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section id="api">
+        <h2>7. TypeScript API Example</h2>
+        <p>
+          Zero runtime dependencies, pure ESM TypeScript with no Node-only globals in
+          <code>src/</code>.
+        </p>
+        <pre><code>import {
+  allocateProportionalCents,
+  allocateOrderItems,
+  reconcileShipmentCharges,
+  validateQuickBooksBankCsv,
+  validateXeroBillsCsv,
+  validateDatevExtfCsv,
+  validateScheduleCCsv,
+} from 'amazon-split-charge-allocator';
+
+// 1. Hamilton largest-remainder with ascending-index tie-break
+const couponSplit = allocateProportionalCents(100, [1000, 1000, 1000]); // [34, 33, 33]
+const unequalSplit = allocateProportionalCents(101, [1200, 800]);        // [61, 40]
+
+// 2. Allocate order-level coupons and sales tax across line items
+const items = allocateOrderItems(
+  [
+    { asin: 'B0BMN65363', title: 'Synology DS923+ NAS', grossAmountCents: 59999, shipmentIndex: 1 },
+    { asin: 'B0BHJJ9Y77', title: 'Samsung 990 PRO 2TB', grossAmountCents: 16499, shipmentIndex: 1 },
+    { asin: 'B094D4H9R5', title: 'UniFi Lite 8-Port Switch', grossAmountCents: 15900, shipmentIndex: 2 },
+    { asin: 'B085M9G331', title: 'Cat6 Patch Cables 10-Pack', grossAmountCents: 3583, shipmentIndex: 2 },
+    { asin: 'B06VY6FXMM', title: 'APC Back-UPS Pro 1500VA', grossAmountCents: 21700, shipmentIndex: 3 },
+  ],
+  0,
+  11869,
+);
+
+// 3. Reconcile against the 3 Card 4819 bank charges ($842.10, $214.50, $238.90)
+const receipts = reconcileShipmentCharges(items, [84210, 21450, 23890], {
+  orderId: '114-8829104-7712301',
+  cardLast4: '4819',
+  currency: 'USD',
+  chargeDates: ['2026-08-06', '2026-08-08', '2026-08-11'],
+});
+// receipts.map((r) =&gt; r.taxAmountCents) -&gt; [7712, 1967, 2190]
+
+// 4. Validate exported accounting CSVs before upload
+const qboCheck = validateQuickBooksBankCsv(qboCsv, {
+  expectedMode: '3col',
+  expectedTotalCents: -129550,
+});
+const xeroCheck = validateXeroBillsCsv(xeroCsvChunks, { maxRowsPerFile: 500 });
+const datevCheck = validateDatevExtfCsv(datevCsv);
+const scheduleCCheck = validateScheduleCCsv(scheduleCCsv, {
+  expectedTotalCentsByDocument: {
+    '114-8829104-7712301-S1': 84210,
+    '114-8829104-7712301-S2': 21450,
+    '114-8829104-7712301-S3': 23890,
+  },
+});</code></pre>
+      </section>
+
+      <section id="tools">
+        <h2>8. Related Tools, Guides &amp; Attribution</h2>
+        <div class="card-grid">
+          <div class="card">
+            <h3><a href="https://receiptzip.app/split-charge-calculator">Split-Charge Calculator</a></h3>
+            <p>Interactive browser calculator running the exact same integer-cent Hamilton allocation math.</p>
+          </div>
+          <div class="card">
+            <h3><a href="https://receiptzip.app/demo">ReceiptZip Demo</a></h3>
+            <p>Explore sample reconciled receipts, exports, and order-data summary PDFs in the browser.</p>
+          </div>
+          <div class="card">
+            <h3><a href="https://receiptzip.app/amazon-to-quickbooks-online">Amazon to QuickBooks Guide</a></h3>
+            <p>Step-by-step workflow for reconciling split Amazon bank charges into QuickBooks Online.</p>
+          </div>
+          <div class="card">
+            <h3><a href="https://receiptzip.app/for-accountants">For Accountants &amp; CPAs</a></h3>
+            <p>Multi-client bookkeeping overview covering Xero, QuickBooks, DATEV, and Schedule C packs.</p>
+          </div>
+        </div>
+        <p>
+          <code>amazon-split-charge-allocator</code> is the open-source MIT integer-cent allocation
+          and CSV validation core. ReceiptZip is a separate local browser extension (Chrome, Edge,
+          Firefox, and Safari) built by CarrotGamesStudios LLC using the same integer-cent math.
+          PDFs generated by ReceiptZip are order-data summaries, not official seller invoices.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <div class="footer-inner">
+        <div class="footer-links">
+          <a href="https://github.com/CarrotGamesStudios/amazon-split-charge-allocator">GitHub</a>
+          <a href="CSV-SPECS.md">CSV-SPECS.md</a>
+          <a href="https://receiptzip.app/split-charge-calculator">Calculator</a>
+          <a href="https://receiptzip.app/demo">Demo</a>
+          <a href="https://receiptzip.app/amazon-to-quickbooks-online">QuickBooks Guide</a>
+          <a href="https://receiptzip.app/for-accountants">For Accountants</a>
+          <a href="mailto:support@receiptzip.app">support@receiptzip.app</a>
+        </div>
+        <p class="small">
+          MIT License. Copyright (c) 2026 CarrotGamesStudios LLC. Independent of Amazon, Intuit
+          (QuickBooks Online), Xero, and DATEV.
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
