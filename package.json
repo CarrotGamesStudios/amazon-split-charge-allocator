@@ -1,0 +1,60 @@
+{
+  "name": "amazon-split-charge-allocator",
+  "version": "0.1.0",
+  "description": "Deterministic integer-cent Hamilton largest-remainder allocator for split Amazon card charges and accounting CSV validators (QuickBooks Online, Xero, DATEV EXTF, Schedule C).",
+  "license": "MIT",
+  "type": "module",
+  "homepage": "https://receiptzip.app/split-charge-calculator",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/CarrotGamesStudios/amazon-split-charge-allocator.git"
+  },
+  "bugs": {
+    "url": "https://github.com/CarrotGamesStudios/amazon-split-charge-allocator/issues"
+  },
+  "author": "CarrotGamesStudios LLC (https://receiptzip.app)",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist",
+    "src",
+    "fixtures",
+    "docs/CSV-SPECS.md",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "keywords": [
+    "amazon",
+    "quickbooks",
+    "quickbooks-online",
+    "xero",
+    "datev",
+    "bookkeeping",
+    "reconciliation",
+    "accounting",
+    "schedule-c",
+    "csv",
+    "typescript",
+    "largest-remainder"
+  ],
+  "devDependencies": {
+    "@types/node": "^22.15.0",
+    "typescript": "^5.9.3"
+  },
+  "scripts": {
+    "build": "rm -rf dist && tsc -p tsconfig.build.json",
+    "typecheck": "tsc --noEmit",
+    "test": "npm run build && node --test tests/allocator.test.ts",
+    "prepack": "npm run build"
+  }
+}
